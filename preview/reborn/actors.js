@@ -153,7 +153,7 @@ export function makeCast(THREE,scene,{mobile=false}={}){
   speech.position.set(0,3.0,0);speech.scale.set(1.8,.43,1);root.add(speech);
   return {root,head,limbs,name,speech,shirt,isPlayer,baseX:x,baseZ:z,walkClock:0,speed:0};
  }
- const player=makeHuman('你',0,13,{shirt:'blue',isPlayer:true});
+ const player=makeHuman('你',-10,6,{shirt:'blue',isPlayer:true});
  const npcs=[
   makeHuman('阿禾',10,-1,{shirt:'red'}),
   makeHuman('惠子',25,8,{shirt:'olive'}),

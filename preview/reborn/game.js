@@ -1,8 +1,8 @@
 // DAIRY 24HR REBORN / FIRST CHAPTER.
 // A fresh game runtime: no scripts, scenes, geometry or state from the previous game.
-import {buildWorld} from './world.js';
-import {makeCast} from './actors.js';
-import {createState,QUESTS,LOCATIONS,perform,advance,questProgress,clockText,currentPhase,percent} from './gameplay.mjs';
+import {buildWorld} from './world.js?v=r02';
+import {makeCast} from './actors.js?v=r02';
+import {createState,QUESTS,LOCATIONS,perform,advance,questProgress,clockText,currentPhase,percent} from './gameplay.mjs?v=r02';
 const $=id=>document.getElementById(id);
 const mobile=matchMedia('(max-width:750px)').matches;
 const deviceDpr=Math.min(window.devicePixelRatio||1,2.5);
@@ -224,14 +224,14 @@ async function boot(){
  renderer.setSize(canvas.clientWidth,canvas.clientHeight,false);
  renderer.setPixelRatio(Math.min(deviceDpr,mobile?1.45:1.85));
  renderer.outputColorSpace=THREE.SRGBColorSpace;
- renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.35;
+ renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.07;
  renderer.shadowMap.enabled=!mobile;renderer.shadowMap.type=THREE.PCFSoftShadowMap;
  scene=new THREE.Scene();
  scene.background=new THREE.Color('#bce6ee');
  scene.fog=new THREE.Fog('#caecec',42,115);
  camera=new THREE.PerspectiveCamera(mobile?53:45,canvas.clientWidth/canvas.clientHeight,.15,190);
- hemi=new THREE.HemisphereLight(0xfff9e7,0x72a785,2.3);scene.add(hemi);
- sun=new THREE.DirectionalLight(0xffe3b1,2.85);
+ hemi=new THREE.HemisphereLight(0xfff5e0,0x6b9c81,1.30);scene.add(hemi);
+ sun=new THREE.DirectionalLight(0xffe6b9,1.95);
  sun.position.set(-25,32,15);sun.castShadow=!mobile;
  sun.shadow.mapSize.set(1024,1024);
  Object.assign(sun.shadow.camera,{left:-46,right:46,top:46,bottom:-46,near:.5,far:90});
@@ -395,8 +395,8 @@ async function boot(){
   }
   const phase=currentState.minute/1440;
   const light=Math.max(0,Math.sin(Math.PI*phase));
-  sun.intensity=.2+2.6*Math.pow(light,.8);
-  hemi.intensity=.75+1.75*light;
+  sun.intensity=.27+1.83*Math.pow(light,.8);
+  hemi.intensity=.52+.91*light;
   sun.position.set(-26,7+31*light,12+Math.cos(phase*Math.PI*2)*15);
   const skyDay=new THREE.Color('#bce6ee'),skyNight=new THREE.Color('#4a5b79'),skyDusk=new THREE.Color('#f4cbb2');
   const dayWarm=Math.max(0,1-Math.abs(phase-.74)*9);

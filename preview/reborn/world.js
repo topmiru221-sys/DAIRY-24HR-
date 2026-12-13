@@ -2,13 +2,13 @@
 // Geometry, layouts, materials, props and names are original to DAIRY 24HR.
 export function buildWorld(THREE,scene,{mobile=false}={}){
  const palette={
-  turf:'#9ecb83',grass2:'#8fbf76',mint:'#b6d798',lightgrass:'#d2e3a1',
-  dirt:'#d9be91',path:'#e7d8b8',stone:'#eee8d3',pathEdge:'#c9b48d',
-  wood:'#bf8d69',darkWood:'#8a6c52',lightWood:'#ead0a7',cream:'#fff1d4',
-  plaster:'#f9edd4',teal:'#78b1ab',tealDark:'#508b84',roof:'#d98266',
-  roof2:'#82b9b8',roof3:'#f4bd72',rose:'#f19d96',pink:'#f8c7b6',
-  yellow:'#ffdb78',hay:'#e6c27b',green:'#6ca780',leaf:'#7cbb83',
-  leafLight:'#a9d891',leafDeep:'#4f9b7c',blue:'#8ecbd9',water:'#78c4d0',
+  turf:'#80b769',grass2:'#79a961',mint:'#9ec87e',lightgrass:'#b5ce86',
+  dirt:'#c3a576',path:'#d9c5a2',stone:'#d5c6a8',pathEdge:'#ad936c',
+  wood:'#ae7e55',darkWood:'#745639',lightWood:'#d8ae83',cream:'#f7e9cc',
+  plaster:'#f1e2c6',teal:'#68a29b',tealDark:'#427b74',roof:'#be684f',
+  roof2:'#5f9f9e',roof3:'#d49d58',rose:'#ec8c80',pink:'#efb4a4',
+  yellow:'#f5c968',hay:'#d9b268',green:'#5a9470',leaf:'#6ca76c',
+  leafLight:'#92c77c',leafDeep:'#397b61',blue:'#78b4c5',water:'#6eb0c2',
   pond:'#64b1ba',white:'#fffaf0',slate:'#657775',iron:'#88a79f',
   dark:'#40565a',orange:'#e9a26e',lavender:'#a8a0ca',market:'#e9a48d'
  };
