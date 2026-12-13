@@ -1,0 +1,40 @@
+name: REBORN R03 actual character visual verification
+on:
+  push:
+    paths:
+      - 'preview/reborn-r03/**'
+      - '!preview/reborn-r03/qa/**'
+      - '.github/workflows/reborn-r03-visual-qa.yml'
+  workflow_dispatch:
+jobs:
+  real-webgl:
+    runs-on: ubuntu-latest
+    timeout-minutes: 13
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Set up Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Install Playwright Node
+        run: npm install --no-save playwright@1.56.1
+      - name: Check preinstalled Chrome
+        run: (google-chrome --version || chromium --version)
+      - name: Start local web server
+        run: |
+          python3 -m http.server 8018 --bind 127.0.0.1 >/tmp/reborn-r03.log 2>&1 &
+          sleep 3
+      - name: Test dairy-life gameplay
+        run: node preview/reborn-r03/gameplay.test.mjs
+      - name: Test stylized figure geometry
+        run: node preview/reborn-r03/actors.test.mjs
+      - name: Render character views and exercise gameplay in Chrome
+        run: node preview/reborn-r03/browser-qa.cjs
+      - name: Upload actual render screenshots
+        uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: DAIRY24HR_R03_anime_character_comparison
+          path: preview/reborn-r03/qa/
+          if-no-files-found: warn
