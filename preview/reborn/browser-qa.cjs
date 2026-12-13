@@ -4,7 +4,9 @@ const {chromium}=require('playwright');
 const fs=require('fs');
 async function main(){
  fs.mkdirSync('preview/reborn/qa',{recursive:true});
- const browser=await chromium.launch({headless:true,args:[
+ const chromePath=['/usr/bin/google-chrome','/usr/bin/google-chrome-stable','/usr/bin/chromium','/usr/bin/chromium-browser'].find(p=>fs.existsSync(p));
+ if(!chromePath)throw Error('No installed Chrome/Chromium binary on GitHub runner');
+ const browser=await chromium.launch({headless:true,executablePath:chromePath,args:[
   '--no-sandbox','--enable-webgl','--use-gl=angle','--use-angle=swiftshader',
   '--disable-gpu-sandbox','--enable-unsafe-swiftshader'
  ]});

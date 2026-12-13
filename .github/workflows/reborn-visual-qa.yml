@@ -19,8 +19,10 @@ jobs:
           node-version: '22'
       - name: Install Playwright
         run: npm install --no-save playwright@1.56.1
-      - name: Install headless Chromium
-        run: npx playwright install --with-deps chromium
+      - name: Confirm hosted Chrome browser
+        run: |
+          (command -v google-chrome || command -v chromium || command -v chromium-browser)
+          (google-chrome --version || chromium --version || chromium-browser --version)
       - name: Start local game server
         run: |
           python3 -m http.server 8018 --bind 127.0.0.1 >/tmp/reborn-server.log 2>&1 &
