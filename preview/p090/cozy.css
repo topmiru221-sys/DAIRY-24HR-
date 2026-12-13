@@ -1,0 +1,116 @@
+/* DAIRY 24HR P0.9.0 — an original cozy dairy farm visual language.
+ * Cream paper, mint green, warm honey, rounded wood and friendly legibility.
+ * Preserve touch hit areas, accessible overlays, gameplay and keyboard controls. */
+:root{--milk:#fff8e9;--butter:#f9dfa3;--herb:#5c986e;--leaf:#86bd92;--ink:#3d604b;--wood:#b9946d;--wood-dark:#826647}
+html,body{background:#bce4ee!important;color:var(--ink);font-family:system-ui,"Noto Sans TC","Microsoft JhengHei",sans-serif}
+#shade{background:linear-gradient(180deg,#f7f0d42a,transparent 30%,transparent 72%,#aecc9250)!important}
+#hud .header,.header{
+ background:linear-gradient(160deg,#fff8e9f3,#f3eed6ea)!important;
+ color:#3f664e!important;
+ border:2px solid #c9af84!important;
+ box-shadow:0 5px 0 #8ea6814f,0 9px 25px #4d684531!important;
+ backdrop-filter:blur(8px)!important;border-radius:16px!important
+}
+.logo{color:#315c43!important;font-size:23px;letter-spacing:1px!important}
+.logo em{color:#cf955d!important}
+.subtitle{color:#78916f!important;font-size:11px!important;letter-spacing:.7px!important}
+.clock{color:#3a7557!important}
+.clock small{color:#729478!important}
+.hud-reveal,#smallmenu button,#roomNav button,#dialog button,#stageControls button,
+#stageControls button:active,#shiftPanel button{
+ background:linear-gradient(175deg,#fffaf0ee,#e9f1dcf0)!important;
+ color:#3d654b!important;
+ border:1.5px solid #b4c4a1!important;
+ box-shadow:0 4px 0 #7696793a,0 6px 12px #426c4b24!important;
+ border-radius:13px!important;
+ backdrop-filter:blur(9px)
+}
+.hud-reveal[aria-expanded=true],#roomNav button.chosen,
+#roomNav button[aria-pressed=true]{background:#f6dfad!important;color:#76572e!important;border-color:#e0b96b!important}
+#roomNav button:hover,#dialog button:hover,#smallmenu button:hover{background:#f7e5bd!important}
+#instruction,#roomNav,#shiftPanel{
+ color:#355740!important;background:#fff9ecf4!important;
+ border:2px solid #cfbb96!important;border-radius:18px!important;
+ box-shadow:0 12px 26px #445e3a3b!important;backdrop-filter:blur(12px)
+}
+#instruction h3,#roomNav h3{color:#8b663a!important}
+#instruction p,#instruction div,#roomNav span{color:#506b55!important}
+#workStatus{color:#638d70!important;border-color:#c9d6be!important}
+#fieldStatus{background:#edf2da!important;color:#41634a!important}
+#fieldStatus strong{color:#9c6e36!important}
+#stepName{color:#9d7040!important}
+#stepHint{color:#51795f!important}
+#stepTrack{background:#e4e8ca!important}
+#stepFill{background:#ecbe70!important}
+#stageControls button{color:#496b52!important}
+#smallmenu button{font-size:19px!important}
+#prompt,#toast{background:#fff4dff3!important;color:#46694d!important;
+ border:2px solid #e4bd7b!important;box-shadow:0 9px 27px #43654838!important;
+ border-radius:15px!important;text-shadow:none!important}
+#minibar,#tips{color:#fff8e8!important;text-shadow:0 2px 7px #314f42,0 1px 3px #314f42!important}
+#pad button{
+ background:#fff9e8e8!important;
+ color:#487958!important;border:2px solid #bfcbab!important;
+ border-radius:16px!important;
+ box-shadow:0 5px 0 #7c9c7891,0 8px 12px #38563735!important;
+ text-shadow:none!important;
+ font-size:24px!important
+}
+#pad button:active,#pad button.active{background:#ecd79d!important;transform:translateY(2px);box-shadow:0 2px 0 #7c9c7880!important}
+#act{background:linear-gradient(#ffdb8b,#e7b567)!important;color:#61512f!important;
+ border:2px solid #fff1b0!important;border-radius:17px!important;
+ box-shadow:0 5px 0 #a58c4d,0 11px 20px #5d66432f!important}
+#act:disabled{filter:grayscale(.35)!important}
+#dialog{color:#49634d!important;background:#fff8e7f7!important;border:3px solid #cdb68b!important;border-radius:19px!important}
+#dialog .speaker{color:#b38551!important}
+#dialog button.primary{background:#fbe1a9!important}
+#mapOverlay{background:#fff8e8!important;color:#48684b!important;border:3px solid #cbaf85!important}
+#mapBoard{background-color:#b1d39d!important}
+.map-list-item{background:#f7f3df!important;color:#557559!important;border-radius:10px!important}
+#mapFarm{background:#74a97c!important}
+#start{background:linear-gradient(180deg,#a6d9e9 0%,#e7f2d5 49%,#86c29a 100%)!important}
+#start:before{
+ content:"";pointer-events:none;position:absolute;inset:0;
+ background:
+ radial-gradient(ellipse 23% 12% at 18% 12%,#fffdf1d6 0%,#fffdf1d6 70%,transparent 72%),
+ radial-gradient(ellipse 21% 9% at 75% 17%,#fffdf1ae 0%,#fffdf1ae 70%,transparent 72%),
+ radial-gradient(ellipse 41% 21% at 4% 90%,#77b993 0%,#77b993 89%,transparent 91%),
+ radial-gradient(ellipse 52% 20% at 91% 95%,#79be97 0%,#79be97 89%,transparent 91%);
+ opacity:.8
+}
+#start .intro{
+ position:relative;z-index:1;
+ max-width:520px!important;
+ background:linear-gradient(155deg,#fff9e9fa,#fff3d9f7)!important;
+ color:#55724f!important;padding:27px 31px!important;
+ border:3px solid #cba97a!important;border-radius:26px!important;
+ box-shadow:0 8px 0 #a5b2809c,0 22px 55px #57765d62!important;
+ max-height:calc(100dvh - 26px);overflow-y:auto
+}
+#start .tag{color:#b38550!important;letter-spacing:2px!important}
+#start h1{color:#416d4e!important;font-size:clamp(24px,4.8vw,36px)!important}
+#start h1 span{color:#cf985b!important}
+#start p,#start li{color:#60775a!important}
+#start ul{padding-left:20px!important}
+#start button{
+ background:linear-gradient(120deg,#75b87b,#4e986d)!important;
+ color:#fffaf0!important;border:2px solid #e5edc2!important;
+ box-shadow:0 5px 0 #477554!important;border-radius:15px!important;
+ font-weight:900!important;letter-spacing:.5px!important
+}
+#start button:active{transform:translateY(2px);box-shadow:0 2px 0 #477554!important}
+#debugMove{background:#fdf5dfeb!important;color:#49694b!important;border-color:#b8ceae!important}
+@media(max-width:700px){
+ #hud .header,.header{border-radius:12px!important;padding:7px 9px!important}
+ .logo{font-size:15px!important}
+ .subtitle{font-size:8px!important}
+ #start .intro{padding:15px 17px!important;border-radius:17px!important}
+ #start ul{line-height:1.65!important}
+ #start h1{font-size:25px!important}
+ #start p{font-size:12px!important;line-height:1.55!important}
+ #start li{font-size:11px!important}
+ #start button{padding:11px!important}
+ #pad button{border-radius:12px!important;font-size:21px!important}
+ #smallmenu button{font-size:17px!important}
+ #infoToggle,#sceneToggle{font-size:10px!important}
+}
