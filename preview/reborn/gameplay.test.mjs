@@ -1,0 +1,32 @@
+// DAIRY 24HR REBORN — first chapter independent logic smoke test.
+// node preview/reborn/gameplay.test.mjs
+import assert from 'node:assert/strict';
+import {createState,perform,advance,questProgress,clockText,currentPhase,LOCATIONS} from './gameplay.mjs';
+const state=createState();
+assert.equal(state.day,1);assert.equal(clockText(state.minute),'06:00');
+assert.equal(questProgress(state).done,0);
+assert.equal(perform(state,'milk').ok,false,'milking needs feeding');
+assert.equal(perform(state,'market').ok,false,'cannot sell absent milk');
+const f=perform(state,'feed');assert.equal(f.ok,true);
+assert.equal(perform(state,'feed').ok,false,'feeding cannot be repeated for profit');
+const b=perform(state,'brush');assert.equal(b.ok,true);
+const milk=perform(state,'milk');assert.equal(milk.ok,true);
+assert.equal(state.milk,6,'brushing improves milk yield in the game');
+const income=perform(state,'market');assert.equal(income.ok,true);
+assert.equal(state.milk,0);assert.equal(state.coins,248);
+assert.equal(questProgress(state).done,4);assert.equal(questProgress(state).allDone,true);
+const history=state.history.length;
+assert.equal(perform(state,'market').ok,false);assert.equal(state.history.length,history);
+assert.equal(perform(state,'rest').ok,true);assert(state.energy>76);
+assert(LOCATIONS.find(x=>x.id==='rest'),'farmhouse sleep interaction exists');
+const pastDay=state.day;
+let next=null;
+for(let i=0;i<2000&&!next;i++)next=advance(state,.1);
+assert(next?.newDay,'24-hour time loop eventually completes');
+assert.equal(state.day,pastDay+1);
+assert.equal(questProgress(state).done,0,'new day resets daily responsibilities');
+assert.equal(currentPhase(state),'深夜');
+assert.equal(clockText(state.minute).slice(0,2),'00');
+assert(state.coins===248,'currency persists between days');
+assert.equal(perform(state,'feed').ok,true,'next-day feeding is enabled');
+console.log('PASS: entirely independent 24h loop, animal care, milking, market, NPC/stamina and next-day reset');

@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="zh-Hant"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,maximum-scale=1,user-scalable=no">
+<meta name="theme-color" content="#bce7eb">
+<meta name="description" content="DAIRY 24HR REBORN｜一款全新原創、手機電腦都能玩的療癒 3D 乳牛牧場生活遊戲。">
+<title>DAIRY 24HR｜晨光乳香谷・全新原創3D牧場生活</title>
+<link rel="stylesheet" href="./style.css?v=r01">
+</head><body>
+<main id="gameRoot">
+ <canvas id="scene" aria-label="全新原創3D乳牛牧場，可使用方向鍵與觸控探索"></canvas>
+ <div id="vignette" aria-hidden="true"></div>
+ <header id="topBar">
+  <div class="brand chip" aria-label="DAIRY 24HR 晨光乳香谷">
+   <div class="brand-icon">🐄</div>
+   <div class="brand-text"><b>DAIRY <span>24HR</span></b><small>晨光乳香谷 <i>RE:BORN</i></small></div>
+  </div>
+  <div class="clockbox chip">
+   <div class="tiny">🌿 <span id="dayText">第 1 天</span>　<span id="weather">☀️ 晴朗</span></div>
+   <strong id="gameClock">06:00</strong><span class="phase" id="phase">清晨</span>
+  </div>
+  <div class="resource chip">
+   <span class="coin">🪙 <b id="coins">80</b></span>
+   <span class="milk">🥛 <b id="milk">0</b></span>
+  </div>
+ </header>
+ <div id="topTools">
+  <button class="circlebtn" id="btnMap" title="牧場地圖" aria-label="開啟牧場地圖">🗺️</button>
+  <button class="circlebtn" id="btnCamera" title="切換鏡頭" aria-label="切換鏡頭遠近">📷</button>
+  <button class="circlebtn" id="btnSound" title="切換音效" aria-label="切換音效">🔈</button>
+  <button class="circlebtn" id="btnQuality" title="畫質切換" aria-label="切換畫質">✨</button>
+ </div>
+ <div id="questCompact" class="chip" role="status" aria-live="polite">
+  <span class="quest-icon" id="questIcon">🌾</span>
+  <div><small>今天的牧場日記　<span id="taskCount">0 / 4</span></small>
+  <strong id="questTitle">為牛群準備早晨飼料</strong></div>
+  <button id="btnQuests" aria-label="打開今日任務">☰</button>
+ </div>
+ <div id="contextTip" aria-live="polite" hidden><span id="contextIcon">🌾</span><span id="contextText">靠近調製台，準備 TMR</span></div>
+ <div id="locationChip" class="chip"><span>📍</span> <span id="placeName">晨光乳香谷</span></div>
+ <div id="toast" role="status" aria-live="polite"></div>
+ <div id="toolbar">
+  <div class="direction-pad" id="dpad" aria-label="移動控制">
+   <button data-move="up" class="pad-key up" aria-label="往前走">▲</button>
+   <button data-move="left" class="pad-key left" aria-label="往左走">◀</button>
+   <div class="pad-center" aria-hidden="true">🌼</div>
+   <button data-move="right" class="pad-key right" aria-label="往右走">▶</button>
+   <button data-move="down" class="pad-key down" aria-label="往後走">▼</button>
+  </div>
+  <div class="right-actions">
+   <div class="energy chip"><span>💛 活力</span><div class="energy-track"><i id="energyFill"></i></div><b id="energyNumber">100</b></div>
+   <button id="actionBtn" disabled><span id="actionEmoji">✨</span><span id="actionName">靠近互動目標</span><small>E 鍵互動</small></button>
+  </div>
+ </div>
+ <div id="hudHelp">WASD / 方向鍵移動・拖曳轉動視角・點地面行走・E 互動</div>
+ <section id="missionSheet" class="sheet" hidden aria-label="今日任務">
+  <header><div><small>DAILY NOTES</small><h2>📒 今日牧場日記</h2></div><button class="close" id="closeQuests" aria-label="關閉任務">✕</button></header>
+  <p>完成每日照護，把新鮮牛乳送往交流市集吧！</p>
+  <div id="missionList"></div>
+  <div class="missionfooter"><span>💗 與乳牛的感情 <b id="friendship">0</b></span><span>🌼 今日開心度 <b id="mood">64</b></span></div>
+ </section>
+ <section id="mapSheet" class="sheet" hidden aria-label="牧場地圖">
+  <header><div><small>FARM MAP</small><h2>🗺️ 晨光乳香谷</h2></div><button class="close" id="closeMap" aria-label="關閉地圖">✕</button></header>
+  <p>走到各個角落，認識今天的牧場生活。點選地點會顯示導航目標。</p>
+  <div id="mapBoard"><span id="mapYou">●</span></div>
+  <div id="mapPlaces"></div>
+ </section>
+ <div id="dialog" hidden role="dialog" aria-label="牧場對話">
+  <div class="dialog-head"><span id="dialogPortrait">🐄</span><strong id="dialogSpeaker">乳牛</strong></div>
+  <div id="dialogText"></div><button id="dialogContinue">繼續生活 ➜</button>
+ </div>
+ <div id="startScreen">
+  <div class="start-scenery" aria-hidden="true"><div class="sun"></div><div class="cloud a"></div><div class="cloud b"></div><div class="hills"></div></div>
+  <div class="startCard">
+   <div class="startBrand">🐮 &nbsp; DAIRY 24HR <span>RE:BORN</span></div>
+   <div class="startEyebrow">ORIGINAL COZY DAIRY LIFE</div>
+   <h1>晨光<span>乳香谷</span></h1>
+   <div class="subtitle">在微風與乳香之間，過屬於你的牧場生活。</div>
+   <div class="startPicture" aria-hidden="true"><span class="miniCow">🐄</span><span class="miniFarmer">👩‍🌾</span><span class="miniHouse">🏡</span><span class="miniGrass">🌿 🌷 🌱 🪻 🌻</span></div>
+   <div class="startInfo">
+    <span>🌱 原創 3D 新世界</span><span>🐄 乳牛照護與榨乳</span><span>🧺 乳品交流小市集</span><span>🌤️ 24 小時牧場日記</span>
+   </div>
+   <button id="startBtn">🌼 開始今天的牧場生活</button>
+   <p>完全重新開發的獨立試玩章節。手機可直接遊玩；目前為原創牧場生活原型，非完整商業遊戲。</p>
+  </div>
+ </div>
+ <div id="errorScreen" hidden>
+  <div><h2>🌱 3D 牧場暫時無法啟動</h2>
+   <p id="errorText">請使用支援 WebGL 的 Chrome、Safari 或 Edge，並檢查網路連線。</p>
+   <button id="reloadBtn">重新整理</button>
+  </div>
+ </div>
+</main>
+<script type="module" src="./game.js?v=r01"></script>
+</body></html>
