@@ -111,10 +111,10 @@ function navigateTo(id,{quick=false}={}){
  if(d<5){toast('📍 已抵達 '+s.name+'，可以開始互動');return;}
  if(quick){
   // A deliberate fast travel scene transition to keep the 24h story enjoyable.
-  hero.position.set(s.x+2.5,0,s.z+2.0);
+  hero.set(s.x+2.5,0,s.z+2.0);
   current.moveTo=null;
-  current.camLook.set(hero.position.x,1.5,hero.position.z);
-  current.camEye.set(hero.position.x+10,16,hero.position.z+12);
+  current.camLook.set(hero.x,1.5,hero.z);
+  current.camEye.set(hero.x+10,16,hero.z+12);
   toast('🧭 已快速前往「'+s.name+'」，現在可以開始故事。',3300);
   refreshHUD();return;
  }
