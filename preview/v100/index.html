@@ -1,0 +1,102 @@
+<!doctype html><html lang="zh-Hant"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#c7e8dc"><meta name="description" content="DAIRY 24HR 旺來牧場。全新3D遊戲、原版V3.1完整24小時故事節點與五種結局。">
+<title>DAIRY 24HR｜旺來牧場 · 24小時的故事</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='26' fill='%237ca98e'/%3E%3Ctext x='50' y='71' text-anchor='middle' font-size='70'%3E%F0%9F%90%84%3C/text%3E%3C/svg%3E">
+<link rel="stylesheet" href="./style.css?v=100">
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.1/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.1/examples/jsm/"}}</script>
+</head><body><div id="root">
+<canvas id="gameCanvas" aria-label="3D 旺來牧場可探索遊戲世界"></canvas>
+<div id="ambientTint" aria-hidden="true"></div>
+<header id="hud">
+ <div class="brand paper"><div class="brandMark">🐄</div><div><div class="logo">DAIRY <em>24HR</em></div><small>旺來牧場 · 台灣酪農的一天</small></div></div>
+ <div class="dayClock paper"><small id="dayChapter">序章｜醒來</small><b id="clock">03:15</b><span id="dayWeather">🌙 夜色・微雨</span></div>
+ <div class="menuTools">
+  <button id="buttonMap" aria-label="查看牧場地圖" title="牧場地圖">🗺️</button>
+  <button id="buttonJournal" aria-label="查看工作紀錄" title="查看工作紀錄">📒</button>
+  <button id="buttonCamera" aria-label="切換鏡頭" title="切換鏡頭">📷</button>
+  <button id="buttonSound" aria-label="開關音效" title="開關音效">🔉</button>
+ </div>
+</header>
+<div id="objective" class="paper">
+ <div class="objectiveNumber">TODAY'S STORY　<span id="progressText">1 / 44</span></div>
+ <div class="objectiveTop"><div id="objectiveIcon">📋</div><div><strong id="objectiveTitle">夜班雙警報</strong><div id="objectiveLoc">📍 牧場待產舍</div></div></div>
+ <div class="track"><div id="progressBar"></div></div>
+ <div class="objectiveActions">
+  <button id="buttonRoute">🧭 前往故事地點</button><button id="buttonStory">📖 開始本幕</button>
+ </div>
+</div>
+<div id="miniLocation" class="paper">📍 <span id="locationLabel">旺來牧場</span></div>
+<div id="interactPrompt" class="paper" hidden>✨ <span id="interactLabel">按 E 互動</span></div>
+<div id="toast" role="status" aria-live="polite"></div>
+<div id="mobileControls"><div id="dpad" aria-label="移動方向">
+ <button data-dir="up" aria-label="向前">▲</button>
+ <button data-dir="left" aria-label="向左">◀</button>
+ <button data-dir="right" aria-label="向右">▶</button>
+ <button data-dir="down" aria-label="向後">▼</button>
+ </div><button id="actionButton" aria-label="與目標互動">✨<small>互動 E</small></button></div>
+<div id="desktopHelp">WASD／方向鍵：移動　E：互動　拖曳：旋轉　滾輪／雙指：縮放　M：地圖</div>
+<section id="storyModal" class="overlay" hidden aria-label="24小時劇情">
+ <div class="storyCard">
+  <div class="cardHeading"><div class="cardKicker" id="storyChapter">CH01 · 第一個工作時段</div><button id="closeStory" class="close" aria-label="收起劇情">×</button></div>
+  <div class="storyTime" id="storyTime">03:15 · 待產舍</div>
+  <h2 id="storyTitle">今天的第一道燈</h2>
+  <p id="storyDescription">在牧場的某個角落，日常正慢慢開始。</p>
+  <div id="dialogLines"></div>
+  <div id="storyOptionTitle"></div>
+  <div id="storyOptions"></div>
+  <div id="feedback" hidden></div>
+  <button id="nextStory" class="primary">記下來，繼續一天 →</button>
+  <div class="storyFooter">內容根據原始 V3.1 故事改編。所有數據及處置屬情境設定，真實工作依場內授權及 SOP。</div>
+ </div>
+</section>
+<section id="eventModal" class="overlay" hidden aria-label="牧場隨機事件">
+ <div class="storyCard incident"><div class="cardKicker">🍃 RANDOM EVENT / 今日插曲</div>
+ <h2 id="eventTitle">牧場傳來新的消息</h2>
+ <p id="eventDescription"></p>
+ <div id="eventChoices">
+  <button id="eventSafe">先紀錄客觀事實，安排合適的人接手</button>
+  <button id="eventSkip">先留下待補資料，由下一班繼續追蹤</button>
+ </div>
+ </div>
+</section>
+<section id="mapModal" class="overlay" hidden aria-label="牧場總覽">
+ <div class="sidePanel"><div class="panelHead"><h2>🗺️ 旺來牧場總圖</h2><button class="close" id="closeMap">×</button></div>
+ <p>現代台灣酪農場示範配置：故事設定約 250 頭，場內 3D 動物只呈現部分代表牛群。</p>
+ <div id="mapIllustration"><span id="mapPlayer">●</span></div><div id="mapList"></div></div>
+</section>
+<section id="journalModal" class="overlay" hidden aria-label="故事紀錄">
+ <div class="sidePanel"><div class="panelHead"><h2>📒 值班日誌</h2><button class="close" id="closeJournal">×</button></div>
+ <p>觀察、求援、交班。你做過的決定會留到下一個班別。</p>
+ <div id="journalSummary"></div><div id="journalNotes"></div></div>
+</section>
+<section id="endingModal" class="overlay" hidden aria-label="本次遊戲結局">
+ <div class="endingCard"><div class="cardKicker">DAIRY 24HR / THE END</div>
+ <h1 id="endingTitle">第一天的結局</h1><p id="endingQuote"></p>
+ <div id="endingStatus"></div><p class="endingMessage">牧場不需要一個無所不能的英雄，而是一群願意把事情接起來的人。</p>
+ <button id="restartGame" class="primary">🌤️ 再體驗不同的一天</button></div>
+</section>
+<section id="startScreen">
+ <div class="landscape"><div class="sun"></div><div class="hill hill1"></div><div class="hill hill2"></div><div class="cloud"></div></div>
+ <div class="startCard">
+  <span class="startPill">🎮 ORIGINAL DAIRY LIFE · 全新 3D 重製</span>
+  <div class="startLogo">DAIRY <em>24HR</em></div>
+  <h1>旺來牧場 <span>· 一天的故事</span></h1>
+  <p>從凌晨的兩聲警報，到隔日交班的第一道曙光。</p>
+  <p>在台灣乳牛場裡，做好今天的工作，並不等於要一個人解決所有問題。</p>
+  <div class="assetText">👩‍🌾 GLB 角色模型　🐄 有骨架動畫的乳牛　🌿 原創現代牛舍　📖 V3.1 原始主線</div>
+  <div class="modes" role="radiogroup" aria-label="劇情難度">
+   <button data-mode="standard" aria-pressed="true"><b>🌿 寫實標準日</b><small>平凡裡有重要的細節</small></button>
+   <button data-mode="challenge" aria-pressed="false"><b>⛈️ 崩潰值班日</b><small>更多插曲，仍由團隊分工</small></button>
+   <button data-mode="expert" aria-pressed="false"><b>📋 專業挑戰日</b><small>更重視紀錄與查核</small></button>
+  </div>
+  <button class="primary" id="beginButton" disabled>正在準備牧場世界…</button>
+  <button class="secondary" id="resumeButton" hidden>↩ 接續上次的故事</button>
+  <div id="loadingText">正在載入真實 3D 模型與牧場環境…</div>
+  <small class="disclaimer">本作為完整主線整合的開發驗收版，仍需進行美術與玩法精修。虛構故事不構成獸醫或食品安全操作指引。</small>
+ </div>
+</section>
+<div id="loadingError" hidden><div><h2>3D 世界啟動失敗</h2><p id="loadingErrorText"></p><button id="reload" class="primary">重新載入</button></div></div>
+</div>
+<script type="module" src="./game.mjs?v=100"></script>
+</body></html>
