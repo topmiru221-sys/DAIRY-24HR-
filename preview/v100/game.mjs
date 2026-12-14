@@ -105,18 +105,26 @@ function journal(){
  }
  if(!st.notes.length){const p=document.createElement('div');p.className='logEntry';p.textContent='完整的工作紀錄會隨著一天的故事逐步累積。';notes.append(p);}
 }
-function navigateTo(id){
+function navigateTo(id,{quick=false}={}){
  const s=station(id),hero=current.cast.hero.root.position;
  const d=Math.hypot(s.x-hero.x,s.z-hero.z);
  if(d<5){toast('📍 已抵達 '+s.name+'，可以開始互動');return;}
- // This is intentional story transition: free movement remains available.
+ if(quick){
+  // A deliberate fast travel scene transition to keep the 24h story enjoyable.
+  hero.position.set(s.x+2.5,0,s.z+2.0);
+  current.moveTo=null;
+  current.camLook.set(hero.position.x,1.5,hero.position.z);
+  current.camEye.set(hero.position.x+10,16,hero.position.z+12);
+  toast('🧭 已快速前往「'+s.name+'」，現在可以開始故事。',3300);
+  refreshHUD();return;
+ }
  current.moveTo={x:s.x,z:s.z};
  toast('🧭 正跟著牧場故事前往「'+s.name+'」',2700);
 }
 function openStory(){
  if(!current.state||current.state.ended)return;
  const s=currentScene(current.state),remote=sceneIsCutscene(s);
- if(!remote&&!worldNear()){navigateTo(s.station);return;}
+ if(!remote&&!worldNear()){toast('先靠近故事地點，或點「快速前往」。');return;}
  modalsClose();current.dialog=true;current.moveTo=null;current.sceneOpened=true;
  $('storyModal').hidden=false;
  const ch=currentChapter(current.state),focus=focusStation();
@@ -204,7 +212,7 @@ function setControlHandlers(){
  $('closeStory').onclick=()=>modalsClose();
  $('nextStory').onclick=finishScene;
  $('buttonStory').onclick=()=>{if(!current.dialog)openStory();};
- $('buttonRoute').onclick=()=>navigateTo(currentScene(current.state)?.station||'home');
+ $('buttonRoute').onclick=()=>navigateTo(currentScene(current.state)?.station||'home',{quick:true});
  $('buttonMap').onclick=()=>{modalsClose();buildMap();$('mapModal').hidden=false;current.dialog=true;};
  $('buttonJournal').onclick=()=>{modalsClose();journal();$('journalModal').hidden=false;current.dialog=true;};
  $('closeMap').onclick=modalsClose;$('closeJournal').onclick=modalsClose;

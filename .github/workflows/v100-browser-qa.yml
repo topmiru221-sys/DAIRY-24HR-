@@ -23,6 +23,10 @@ jobs:
         run: |
           command -v google-chrome || command -v chromium
           google-chrome --version || chromium --version
+      - name: Add Chinese font for readable screenshot QA
+        run: |
+          sudo apt-get update -qq || true
+          sudo apt-get install -y fonts-noto-cjk || echo 'CJK font installation skipped by runner'
       - name: Serve game
         run: |
           python3 -m http.server 8021 --bind 127.0.0.1 >/tmp/dairy-v100-http.log 2>&1 &

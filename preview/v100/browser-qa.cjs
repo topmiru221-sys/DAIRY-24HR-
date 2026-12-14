@@ -47,7 +47,7 @@ async function run(){
  await desktop.locator('#nextStory').click();
  await desktop.waitForTimeout(1000);
  await desktop.locator('#buttonRoute').click();
- await desktop.waitForTimeout(2800);
+ await desktop.waitForTimeout(800);
  await desktop.locator('#buttonStory').click();
  await desktop.waitForSelector('#storyModal:not([hidden])',{timeout:12000});
  const third=await desktop.locator('#storyTitle').textContent();
