@@ -1,0 +1,40 @@
+name: DAIRY 24HR V1.0 original story 3D browser QA
+on:
+  push:
+    paths:
+      - 'preview/v100/**'
+      - '!preview/v100/qa/**'
+      - '.github/workflows/v100-browser-qa.yml'
+  workflow_dispatch:
+jobs:
+  playable-game:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Checkout project
+        uses: actions/checkout@v4
+      - name: Node 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Install Playwright for hosted browser
+        run: npm install --no-save playwright@1.56.1
+      - name: Verify host Chrome
+        run: |
+          command -v google-chrome || command -v chromium
+          google-chrome --version || chromium --version
+      - name: Serve game
+        run: |
+          python3 -m http.server 8021 --bind 127.0.0.1 >/tmp/dairy-v100-http.log 2>&1 &
+          sleep 3
+      - name: Verify 44-scene original story and risk outcomes
+        run: node preview/v100/gameplay.test.mjs
+      - name: Verify real skinned GLB scene and playable story
+        run: node preview/v100/browser-qa.cjs
+      - name: Capture real screenshot files
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: dairy24hr-v100-visual-QA
+          path: preview/v100/qa/
+          if-no-files-found: warn
