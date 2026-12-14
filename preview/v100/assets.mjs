@@ -96,10 +96,10 @@ export async function loadCast(THREE,GLTFLoader,cloneRig,scene,{mobile=false,onP
   const grouped=new Map();
   root.traverse(b=>{
    if(!b.isBone)return;
-   const a=grouped.get(b.name)||[];a.push(b);grouped.set(b.name,a);
+   const canonical=b.name.replace(/_/g,'.');const a=grouped.get(canonical)||[];a.push(b);grouped.set(canonical,a);
   });
   const descendant=(p,n)=>{
-   let found=null;p.traverse(o=>{if(!found&&o.isBone&&o.name===n)found=o;});return found;
+   let found=null;p.traverse(o=>{if(!found&&o.isBone&&o.name.replace(/_/g,'.')===n)found=o;});return found;
   };
   for(const side of ['L','R']){
    for(const upper of grouped.get('UpperArm.'+side)||[]){
