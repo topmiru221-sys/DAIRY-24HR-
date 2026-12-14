@@ -109,6 +109,19 @@ export async function loadCast(THREE,GLTFLoader,cloneRig,scene,{mobile=false,onP
   const localDelta=parentWorld.clone().invert().multiply(worldDelta).multiply(parentWorld);
   upper.quaternion.premultiply(localDelta);
  }
+ // Some source character meshes have outstretched bind arms even when the
+ // upper/lower bone vector points downward. Relax their actual shoulder joints.
+ for(const side of ['L','R']){
+  const shoulder=bones.get('Shoulder.'+side),wrist=bones.get('Hand.'+side);
+  if(!shoulder||!wrist)continue;
+  root.updateMatrixWorld(true);
+  const sh=shoulder.getWorldPosition(new THREE.Vector3());
+  const hand=wrist.getWorldPosition(new THREE.Vector3());
+  const direction=Math.sign(hand.x-sh.x)||(side==='L'?-1:1);
+  const targetRotate=new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0,0,1),-direction*1.06);
+  const pw=shoulder.parent.getWorldQuaternion(new THREE.Quaternion());
+  shoulder.quaternion.premultiply(pw.clone().invert().multiply(targetRotate).multiply(pw));
+ }
  root.updateMatrixWorld(true);
  const base=new Map();for(const [k,bone]of bones)base.set(k,bone.rotation.clone());
   const h={name,root,bones,base,player,walk:0,x,z,heading:0};
