@@ -11,13 +11,14 @@ async function run(){
  const report={},issues=[];
  async function open(name,viewport){
   const page=await browser.newPage({viewport,deviceScaleFactor:1});
-  page.on('pageerror',e=>issues.push(name+' JS ERROR '+e.stack));
-  page.on('console',m=>{if(m.type()==='error')issues.push(name+' CONSOLE '+m.text())});
+  page.on('pageerror',e=>{const item=name+' JS ERROR '+e.stack;issues.push(item);console.error(item);});
+  page.on('console',m=>{if(m.type()==='error'){const item=name+' CONSOLE '+m.text();issues.push(item);console.error(item);}});
   page.on('response',r=>{if(r.status()>=400)issues.push(name+' HTTP '+r.status()+' '+r.url())});
-  await page.goto('http://127.0.0.1:8021/preview/v100/',{waitUntil:'domcontentloaded',timeout:30000});
+  await page.goto('http://127.0.0.1:8021/preview/v100/?qa=1',{waitUntil:'domcontentloaded',timeout:30000});
   await page.waitForFunction(()=>!document.getElementById('beginButton').disabled||!document.getElementById('loadingError').hidden,
    null,{timeout:90000});
-  const ready=await page.evaluate(()=>({enabled:!document.getElementById('beginButton').disabled,
+  await page.waitForFunction(()=>window.__DAIRY_QA?.().frame>2||!document.getElementById('loadingError').hidden,null,{timeout:40000});
+  const ready=await page.evaluate(()=>({frame:window.__DAIRY_QA?.().frame,enabled:!document.getElementById('beginButton').disabled,
    errorHidden:document.getElementById('loadingError').hidden,
    loading:document.getElementById('loadingText').textContent,
    error:document.getElementById('loadingErrorText').textContent}));
@@ -55,7 +56,7 @@ async function run(){
   promptHidden:document.getElementById('interactPrompt').hidden,
   visibleDialog:!document.getElementById('storyModal').hidden
  }));
- console.log('NAV STATE',JSON.stringify(routeState));
+ console.log('NAV STATE',JSON.stringify(routeState),'INTERNAL',JSON.stringify(await desktop.evaluate(()=>window.__DAIRY_QA?.())));
  await desktop.locator('#buttonStory').click();
  try{await desktop.waitForSelector('#storyModal:not([hidden])',{timeout:12000});}
  catch(e){
@@ -67,7 +68,7 @@ async function run(){
    loadingErrorHidden:document.getElementById('loadingError').hidden,
    buttonStory:document.getElementById('buttonStory').textContent
   }));
-  console.error('STORY AFTER CLICK',JSON.stringify(afterClick));
+  console.error('STORY AFTER CLICK',JSON.stringify(afterClick),'INTERNAL',JSON.stringify(await desktop.evaluate(()=>window.__DAIRY_QA?.())));
   await desktop.screenshot({path:'preview/v100/qa/desktop-route-failure.png'});
   throw e;
  }

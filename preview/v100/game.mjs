@@ -305,7 +305,19 @@ function moveCharacter(dt){
  hero.rotation.y+=angle*Math.min(1,dt*13);
  return true;
 }
+if(new URLSearchParams(location.search).has('qa')){
+ window.__DAIRY_QA=()=>({
+  started:current.started,dialog:current.dialog,frame:current.frame,
+  story:current.state?currentScene(current.state).id:null,
+  worldNear:current.state?worldNear():null,
+  location:current.state?focusStation():null,
+  hero:current.cast?.hero?.root?.position?.toArray(),
+  moveTo:current.moveTo,
+  canvasWH:[current.renderer?.domElement?.width,current.renderer?.domElement?.height]
+ });
+}
 function animate(now){
+ try{
  const dt=Math.min(.05,Math.max(0,(now-current.last)/1000));current.last=now;current.t+=dt;
  const canvas=$('gameCanvas'),renderer=current.renderer,scene=current.scene,camera=current.camera;
  let moving=false;if(current.started&&!current.dialog&&!document.hidden)moving=moveCharacter(dt);
@@ -342,6 +354,10 @@ function animate(now){
  }
  if(current.frame%9===0&&current.state&&!current.dialog)refreshHUD();
  requestAnimationFrame(animate);
+ }catch(error){
+  console.error('DAIRY V1.0 frame error:',error);
+  showFatal('3D 畫面更新中斷：'+String(error?.message||error));
+ }
 }
 async function boot(){
  setControlHandlers();
