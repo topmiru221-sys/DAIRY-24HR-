@@ -48,8 +48,29 @@ async function run(){
  await desktop.waitForTimeout(1000);
  await desktop.locator('#buttonRoute').click();
  await desktop.waitForTimeout(800);
+ await desktop.screenshot({path:'preview/v100/qa/desktop-route.png'});
+ const routeState=await desktop.evaluate(()=>({
+  objective:document.getElementById('objectiveTitle').textContent,
+  buttonStory:document.getElementById('buttonStory').textContent,
+  promptHidden:document.getElementById('interactPrompt').hidden,
+  visibleDialog:!document.getElementById('storyModal').hidden
+ }));
+ console.log('NAV STATE',JSON.stringify(routeState));
  await desktop.locator('#buttonStory').click();
- await desktop.waitForSelector('#storyModal:not([hidden])',{timeout:12000});
+ try{await desktop.waitForSelector('#storyModal:not([hidden])',{timeout:12000});}
+ catch(e){
+  const afterClick=await desktop.evaluate(()=>({
+   objective:document.getElementById('objectiveTitle').textContent,
+   promptHidden:document.getElementById('interactPrompt').hidden,
+   storyHidden:document.getElementById('storyModal').hidden,
+   endingHidden:document.getElementById('endingModal').hidden,
+   loadingErrorHidden:document.getElementById('loadingError').hidden,
+   buttonStory:document.getElementById('buttonStory').textContent
+  }));
+  console.error('STORY AFTER CLICK',JSON.stringify(afterClick));
+  await desktop.screenshot({path:'preview/v100/qa/desktop-route-failure.png'});
+  throw e;
+ }
  const third=await desktop.locator('#storyTitle').textContent();
  if(!third.includes('通勤路上'))throw Error('3D route or story gate failed '+third);
  await desktop.screenshot({path:'preview/v100/qa/desktop-stage-3.png'});

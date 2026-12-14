@@ -69,7 +69,7 @@ function refreshHUD(){
  $('objectiveIcon').textContent=loc.icon;
  $('locationLabel').textContent=loc.name;
  const inRange=worldNear()||sceneIsCutscene(s);
- $('buttonStory').textContent=inRange?'📖 開始本幕':'📖 前往後開啟';
+ $('buttonStory').textContent=inRange?'📖 開始本幕':'📖 前往並開始';
  $('buttonStory').disabled=false;
  $('interactPrompt').hidden=!inRange||current.dialog||!current.started;
  $('interactLabel').textContent=sceneIsCutscene(s)?'切換到故事畫面':(sceneTask(s)+'・按 E');
@@ -124,7 +124,7 @@ function navigateTo(id,{quick=false}={}){
 function openStory(){
  if(!current.state||current.state.ended)return;
  const s=currentScene(current.state),remote=sceneIsCutscene(s);
- if(!remote&&!worldNear()){toast('先靠近故事地點，或點「快速前往」。');return;}
+ if(!remote&&!worldNear())navigateTo(s.station,{quick:true});
  modalsClose();current.dialog=true;current.moveTo=null;current.sceneOpened=true;
  $('storyModal').hidden=false;
  const ch=currentChapter(current.state),focus=focusStation();
@@ -211,7 +211,7 @@ function finishScene(){
 function setControlHandlers(){
  $('closeStory').onclick=()=>modalsClose();
  $('nextStory').onclick=finishScene;
- $('buttonStory').onclick=()=>{if(!current.dialog)openStory();};
+ $('buttonStory').onclick=()=>openStory();
  $('buttonRoute').onclick=()=>navigateTo(currentScene(current.state)?.station||'home',{quick:true});
  $('buttonMap').onclick=()=>{modalsClose();buildMap();$('mapModal').hidden=false;current.dialog=true;};
  $('buttonJournal').onclick=()=>{modalsClose();journal();$('journalModal').hidden=false;current.dialog=true;};
