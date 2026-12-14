@@ -3,10 +3,10 @@
 import * as THREE from 'three';
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
 import {clone as skeletonClone} from 'three/addons/utils/SkeletonUtils.js';
-import {buildFarm,STATIONS} from './world.mjs';
-import {loadCast} from './assets.mjs';
-import {SCENES,CHAPTERS,RANDOM_EVENTS,ENDINGS} from './story.mjs';
-import {newGame,currentScene,currentChapter,getVariant,choose,next,progress,evaluateEnding,eventForNow,resolveEvent,sceneTask,modeLabel,restore} from './engine.mjs';
+import {buildFarm,STATIONS} from './world.mjs?v=110';
+import {loadCast} from './assets.mjs?v=110';
+import {SCENES,CHAPTERS,RANDOM_EVENTS,ENDINGS} from './story.mjs?v=110';
+import {newGame,currentScene,currentChapter,getVariant,choose,next,progress,evaluateEnding,eventForNow,resolveEvent,sceneTask,modeLabel,restore} from './engine.mjs?v=110';
 const $=id=>document.getElementById(id);
 const mobile=matchMedia('(max-width:700px)').matches;
 const oldSave='DAIRY24HR_MAIN_V100';
