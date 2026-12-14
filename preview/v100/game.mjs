@@ -33,7 +33,7 @@ function clockInfo(){
  const raw=currentScene(s).time||'04:00';const [hour,min]=raw.split(':').map(Number);
  return {hour:hour||0,min:min||0};
 }
-function focusStation(){return station(currentScene(current.state)?.station)}
+function focusStation(){return station(current.state?currentScene(current.state)?.station:'home')}
 function sound(kind='complete'){
  if(!current.audio)return;
  try{
