@@ -24,17 +24,47 @@ export async function loadCast(THREE,GLTFLoader,cloneRig,scene,{mobile=false,onP
   g.position.y-=b.min.y*scale;g.updateMatrixWorld(true);
   return g;
  };
- function toon(root,palette){
+ function toon(root,palette,coatSeed=0){
   root.traverse(obj=>{
    if(!obj.isMesh)return;
    const original=Array.isArray(obj.material)?obj.material:[obj.material];
+   // Black-white Holstein patches are vertex colors on the real deformable
+   // cow GLB mesh, not an ellipsoid overlay or an entirely new primitive cow.
+   const isBody=palette==='cow'&&original.some(m=>(m?.name||'').toLowerCase()==='main');
+   if(isBody&&obj.geometry?.attributes?.position){
+    const orig=obj.geometry,geo=orig.index?orig.toNonIndexed():orig.clone();
+    geo.computeBoundingBox();
+    const mn=geo.boundingBox.min,mx=geo.boundingBox.max;
+    const pos=geo.getAttribute('position');
+    const colors=new Float32Array(pos.count*3);
+    const w=Math.max(.000001,mx.x-mn.x),h=Math.max(.000001,mx.y-mn.y),d=Math.max(.000001,mx.z-mn.z);
+    const seeds=[
+      [.25,.61,.37,.25,.22,.29],[.72,.62,.62,.24,.21,.34],
+      [.44,.78,.81,.19,.16,.20],[.80,.42,.22,.21,.23,.26]
+    ];
+    for(let i=0;i<pos.count;i+=3){
+     const nx=((pos.getX(i)+pos.getX(i+1)+pos.getX(i+2))/3-mn.x)/w;
+     const ny=((pos.getY(i)+pos.getY(i+1)+pos.getY(i+2))/3-mn.y)/h;
+     const nz=((pos.getZ(i)+pos.getZ(i+1)+pos.getZ(i+2))/3-mn.z)/d;
+     const warp=.11*Math.sin((nx+coatSeed*.08)*27+nz*17)*Math.sin(ny*20-nz*13);
+     const black=ny>.30&&ny<.94&&seeds.some(([x,y,z,rx,ry,rz])=>{
+      return ((nx-x)/rx)**2+((ny-y)/ry)**2+((nz-z)/rz)**2+warp<1;
+     });
+     for(let j=0;j<3&&i+j<pos.count;j++){
+      for(let k=0;k<3;k++)colors[(i+j)*3+k]=black?[.11,.14,.14][k]:1;
+     }
+    }
+    geo.setAttribute('color',new THREE.BufferAttribute(colors,3));
+    obj.geometry=geo;
+   }
+   if(palette==='cow'&&original.every(m=>(m?.name||'').toLowerCase()==='horns'))obj.visible=false;
    const changed=original.map(mat=>{
     if(!mat)return mat;
     const v=mat.clone();
     v.roughness=.97;v.metalness=0;v.flatShading=false;
     const name=(mat.name||'').toLowerCase();
     if(palette==='cow'){
-     if(name==='main')v.color.set('#f7f5ea');
+     if(name==='main'){v.color.set('#f7f5ea');v.vertexColors=isBody;v.needsUpdate=true;}
      if(name==='main_light')v.color.set('#333b39');
      if(name==='muzzle')v.color.set('#eeb1b4');
      if(name==='hooves')v.color.set('#5c6769');
@@ -62,7 +92,25 @@ export async function loadCast(THREE,GLTFLoader,cloneRig,scene,{mobile=false,onP
   }
   scene.add(root);
   const bones=new Map();root.traverse(o=>{if(o.isBone)bones.set(o.name,o)});
-  const base=new Map();for(const [k,bone]of bones)base.set(k,bone.rotation.clone());
+  // Convert both shoulder rigs from authored T-pose into an upright relaxed pose.
+ // Compute the upper-to-lower arm direction in world space, then rotate the
+ // *real skinned bone* to point downward. No cartoon capsule limbs are added.
+ for(const side of ['L','R']){
+  const upper=bones.get('UpperArm.'+side),lower=bones.get('LowerArm.'+side);
+  if(!upper||!lower)continue;
+  root.updateMatrixWorld(true);
+  const a=upper.getWorldPosition(new THREE.Vector3());
+  const b=lower.getWorldPosition(new THREE.Vector3());
+  const before=b.sub(a).normalize();
+  if(before.length()<.4)continue;
+  const desired=new THREE.Vector3((before.x>=0?1:-1)*.17,-.982,.055).normalize();
+  const worldDelta=new THREE.Quaternion().setFromUnitVectors(before,desired);
+  const parentWorld=upper.parent.getWorldQuaternion(new THREE.Quaternion());
+  const localDelta=parentWorld.clone().invert().multiply(worldDelta).multiply(parentWorld);
+  upper.quaternion.premultiply(localDelta);
+ }
+ root.updateMatrixWorld(true);
+ const base=new Map();for(const [k,bone]of bones)base.set(k,bone.rotation.clone());
   const h={name,root,bones,base,player,walk:0,x,z,heading:0};
   farmers.push(h);return h;
  }
@@ -89,7 +137,7 @@ export async function loadCast(THREE,GLTFLoader,cloneRig,scene,{mobile=false,onP
   g.position.set(x,g.position.y,z);
   g.rotation.y=(i%3===0?Math.PI:Math.PI*.5);
   g.name='Holstein '+(i===9?'F017':i===8?'P062':i===4?'T308':String(101+i));
-  toon(g,'cow');scene.add(g);
+  toon(g,'cow',i);scene.add(g);
   const mixer=new THREE.AnimationMixer(g);
   const animations=models.cow.animations||[];
   const find=x=>animations.find(a=>a.name.split('|').at(-1).toLowerCase()===x.toLowerCase());

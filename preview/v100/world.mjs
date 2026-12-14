@@ -31,7 +31,7 @@ export function buildFarm(THREE,scene,{mobile=false}={}){
  for(const [k,v]of Object.entries(C))M[k]=new THREE.MeshStandardMaterial({color:v,roughness:k==='water'?.42:k==='tank'?.37:.83,metalness:k==='steel'||k==='tank'?.20:0});
  const matteGold=new THREE.MeshBasicMaterial({color:0xf4c571});
  const pointerMat=new THREE.MeshBasicMaterial({color:0xf7d587,transparent:true,opacity:.84,depthWrite:false});
- const transRoof=new THREE.MeshStandardMaterial({color:0x90bdbc,roughness:.82,transparent:true,opacity:.57,depthWrite:false,side:THREE.DoubleSide});
+ const transRoof=new THREE.MeshStandardMaterial({color:0x90bdbc,roughness:.82,transparent:true,opacity:.24,depthWrite:false,side:THREE.DoubleSide});
  const bulb=new THREE.MeshBasicMaterial({color:0xffedbb});
  const ico={},labels=new Map(),flowers=[];
  const GEO={cube:new THREE.BoxGeometry(1,1,1),sphere:new THREE.SphereGeometry(1,11,7),cylinder:new THREE.CylinderGeometry(1,1,1,12),
