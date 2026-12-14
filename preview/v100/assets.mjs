@@ -91,40 +91,40 @@ export async function loadCast(THREE,GLTFLoader,cloneRig,scene,{mobile=false,onP
    });
   }
   scene.add(root);
-  const bones=new Map();root.traverse(o=>{if(o.isBone)bones.set(o.name,o)});
-  // Convert both shoulder rigs from authored T-pose into an upright relaxed pose.
- // Compute the upper-to-lower arm direction in world space, then rotate the
- // *real skinned bone* to point downward. No cartoon capsule limbs are added.
- for(const side of ['L','R']){
-  const upper=bones.get('UpperArm.'+side),lower=bones.get('LowerArm.'+side);
-  if(!upper||!lower)continue;
+  // Four independently skinned mesh groups contain repeated bone names.
+  // Pose each armature, not just one copy of each named bone.
+  const grouped=new Map();
+  root.traverse(b=>{
+   if(!b.isBone)return;
+   const a=grouped.get(b.name)||[];a.push(b);grouped.set(b.name,a);
+  });
+  const descendant=(p,n)=>{
+   let found=null;p.traverse(o=>{if(!found&&o.isBone&&o.name===n)found=o;});return found;
+  };
+  for(const side of ['L','R']){
+   for(const upper of grouped.get('UpperArm.'+side)||[]){
+    const lower=descendant(upper,'LowerArm.'+side);if(!lower)continue;
+    root.updateMatrixWorld(true);
+    const vec=lower.getWorldPosition(new THREE.Vector3()).sub(upper.getWorldPosition(new THREE.Vector3())).normalize();
+    if(vec.length()<.4)continue;
+    const down=new THREE.Vector3((vec.x>=0?1:-1)*.17,-.98,.06).normalize();
+    const q=new THREE.Quaternion().setFromUnitVectors(vec,down);
+    const parent=upper.parent.getWorldQuaternion(new THREE.Quaternion());
+    upper.quaternion.premultiply(parent.clone().invert().multiply(q).multiply(parent));
+   }
+   for(const shoulder of grouped.get('Shoulder.'+side)||[]){
+    const wrist=descendant(shoulder,'Hand.'+side);if(!wrist)continue;
+    root.updateMatrixWorld(true);
+    const v=wrist.getWorldPosition(new THREE.Vector3()).sub(shoulder.getWorldPosition(new THREE.Vector3()));
+    const sign=Math.sign(v.x)||(side==='L'?-1:1);
+    const q=new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0,0,1),-sign*1.08);
+    const parent=shoulder.parent.getWorldQuaternion(new THREE.Quaternion());
+    shoulder.quaternion.premultiply(parent.clone().invert().multiply(q).multiply(parent));
+   }
+  }
   root.updateMatrixWorld(true);
-  const a=upper.getWorldPosition(new THREE.Vector3());
-  const b=lower.getWorldPosition(new THREE.Vector3());
-  const before=b.sub(a).normalize();
-  if(before.length()<.4)continue;
-  const desired=new THREE.Vector3((before.x>=0?1:-1)*.17,-.982,.055).normalize();
-  const worldDelta=new THREE.Quaternion().setFromUnitVectors(before,desired);
-  const parentWorld=upper.parent.getWorldQuaternion(new THREE.Quaternion());
-  const localDelta=parentWorld.clone().invert().multiply(worldDelta).multiply(parentWorld);
-  upper.quaternion.premultiply(localDelta);
- }
- // Some source character meshes have outstretched bind arms even when the
- // upper/lower bone vector points downward. Relax their actual shoulder joints.
- for(const side of ['L','R']){
-  const shoulder=bones.get('Shoulder.'+side),wrist=bones.get('Hand.'+side);
-  if(!shoulder||!wrist)continue;
-  root.updateMatrixWorld(true);
-  const sh=shoulder.getWorldPosition(new THREE.Vector3());
-  const hand=wrist.getWorldPosition(new THREE.Vector3());
-  const direction=Math.sign(hand.x-sh.x)||(side==='L'?-1:1);
-  const targetRotate=new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0,0,1),-direction*1.06);
-  const pw=shoulder.parent.getWorldQuaternion(new THREE.Quaternion());
-  shoulder.quaternion.premultiply(pw.clone().invert().multiply(targetRotate).multiply(pw));
- }
- root.updateMatrixWorld(true);
- const base=new Map();for(const [k,bone]of bones)base.set(k,bone.rotation.clone());
-  const h={name,root,bones,base,player,walk:0,x,z,heading:0};
+  const base=new Map();for(const [key,arr]of grouped)base.set(key,arr.map(b=>b.rotation.clone()));
+  const h={name,root,bones:grouped,base,player,walk:0,x,z,heading:0};
   farmers.push(h);return h;
  }
  const hero=human({name:'玩家',x:-30,z:35,player:true});
@@ -181,10 +181,12 @@ export async function loadCast(THREE,GLTFLoader,cloneRig,scene,{mobile=false,onP
     ['UpperLeg.L',a],['UpperLeg.R',-a],
     ['UpperArm.L',-a*.69],['UpperArm.R',a*.69]
    ];
-   for(const [n,z]of keys){const bone=h.bones.get(n),base=h.base.get(n);
-    if(bone&&base)bone.rotation.x=base.x+z;}
-   const head=h.bones.get('Head'),base=h.base.get('Head');
-   if(head&&base)head.rotation.z=base.z+Math.sin(t*.84+h.x)*.018;
+   for(const [n,z]of keys){
+    const arr=h.bones.get(n)||[],origin=h.base.get(n)||[];
+    for(let i=0;i<arr.length;i++)if(origin[i])arr[i].rotation.x=origin[i].x+z;
+   }
+   const heads=h.bones.get('Head')||[],origins=h.base.get('Head')||[];
+   for(let i=0;i<heads.length;i++)if(origins[i])heads[i].rotation.z=origins[i].z+Math.sin(t*.84+h.x)*.018;
   }
  }
  function update(t,dt,heroWalking){
