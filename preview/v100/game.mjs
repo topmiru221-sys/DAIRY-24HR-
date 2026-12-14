@@ -12,7 +12,7 @@ const mobile=matchMedia('(max-width:700px)').matches;
 const oldSave='DAIRY24HR_MAIN_V100';
 const overlayIds=['storyModal','eventModal','mapModal','journalModal','endingModal'];
 const current={state:null,mode:'standard',world:null,cast:null,renderer:null,camera:null,scene:null,
- started:false,dialog:false,position:null,moveTo:null,direction:new Set(),yaw:.83,pitch:.80,dist:mobile?19:21,
+ started:false,dialog:false,position:null,moveTo:null,direction:new Set(),yaw:.80,pitch:.66,dist:mobile?16:19,
  sky:null,sun:null,ambient:null,last:0,t:0,frame:0,quality:mobile?1.17:1.7,selected:0,formPlayed:false,
  camEye:new THREE.Vector3(0,21,29),camLook:new THREE.Vector3(),fpsTick:0,fpsCount:0,
  audio:false,context:null,track:new Map(),startedAt:0,sceneOpened:false};
@@ -111,7 +111,7 @@ function navigateTo(id,{quick=false}={}){
  if(d<5){toast('📍 已抵達 '+s.name+'，可以開始互動');return;}
  if(quick){
   // A deliberate fast travel scene transition to keep the 24h story enjoyable.
-  hero.set(s.x+2.5,0,s.z+2.0);
+  hero.set(s.x+2.0,0,s.z+4.6);
   current.moveTo=null;
   current.camLook.set(hero.x,1.5,hero.z);
   current.camEye.set(hero.x+10,16,hero.z+12);
@@ -218,7 +218,7 @@ function setControlHandlers(){
  $('closeMap').onclick=modalsClose;$('closeJournal').onclick=modalsClose;
  $('eventSafe').onclick=()=>{const r=resolveEvent(current.state,'log');store.save();modalsClose();toast(r.message);openStory();};
  $('eventSkip').onclick=()=>{const r=resolveEvent(current.state,'ignore');store.save();modalsClose();toast(r.message);openStory();};
- $('restartGame').onclick=()=>{current.state=newGame(current.mode,Math.floor(Math.random()*1e7));current.cast.hero.root.position.set(-30,0,28);
+ $('restartGame').onclick=()=>{current.state=newGame(current.mode,Math.floor(Math.random()*1e7));current.cast.hero.root.position.set(-30,0,35);
   store.save();modalsClose();refreshHUD();openStory();};
  $('buttonCamera').onclick=()=>{current.dist=current.dist<19?29:mobile?16:18;
   current.pitch=current.dist>20?.95:.68;toast('📷 已切換'+(current.dist>20?'遠距俯視':'近距探索')+'鏡頭');};
@@ -229,7 +229,7 @@ function setControlHandlers(){
  };
  $('beginButton').onclick=()=>{
   current.state=newGame(current.mode,Math.floor(Math.random()*99999997));
-  current.started=true;current.cast.hero.root.position.set(-30,0,28);$('startScreen').hidden=true;store.save();refreshHUD();openStory();
+  current.started=true;current.cast.hero.root.position.set(-30,0,35);$('startScreen').hidden=true;store.save();refreshHUD();openStory();
  };
  $('resumeButton').onclick=()=>{const old=store.load();if(!old)return;
   current.state=old;current.mode=old.mode;current.started=true;
@@ -306,6 +306,10 @@ function moveCharacter(dt){
  return true;
 }
 if(new URLSearchParams(location.search).has('qa')){
+ window.__DAIRY_QA_CAMERA=(dist=13,pitch=.55)=>{
+  current.dist=bound(dist,9,45);current.pitch=bound(pitch,.40,1.12);
+ };
+ window.__DAIRY_QA_TRAVEL=(id)=>navigateTo(id,{quick:true});
  window.__DAIRY_QA=()=>({
   started:current.started,dialog:current.dialog,frame:current.frame,
   story:current.state?currentScene(current.state).id:null,
@@ -376,8 +380,8 @@ async function boot(){
  const cast=await loadCast(THREE,GLTFLoader,skeletonClone,scene,{mobile,onProgress(done,total,name){
   $('loadingText').textContent='正在載入獨立 3D 美術資產 '+done+'/'+total+'：'+name;
  }});
- current.cast=cast;current.position=cast.hero.root.position;current.camLook.set(-30,1.5,28);
- current.camEye.set(-17,18,41);
+ current.cast=cast;current.position=cast.hero.root.position;current.camLook.set(-30,1.5,35);
+ current.camEye.set(-18,15,47);
  const res=()=>{const b=$('gameCanvas').getBoundingClientRect();if(!b.width||!b.height)return;
   renderer.setSize(b.width,b.height,false);camera.aspect=b.width/b.height;camera.updateProjectionMatrix();};
  res();addEventListener('resize',res);

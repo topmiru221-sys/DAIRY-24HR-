@@ -82,12 +82,19 @@ async function run(){
  if(mapCount<14)throw Error('map missing facilities '+mapCount);
  report.desktop.mapCount=mapCount;
  await desktop.screenshot({path:'preview/v100/qa/desktop-world-map.png'});
+ await desktop.locator('#closeMap').click();
+ await desktop.evaluate(()=>{window.__DAIRY_QA_TRAVEL('lactating');window.__DAIRY_QA_CAMERA(13,.57);});
+ await desktop.waitForTimeout(1000);
+ await desktop.screenshot({path:'preview/v100/qa/desktop-animated-Holstein-and-farmer.png'});
  const mobile=await open('mobile',{width:390,height:844});
  const overflow=await mobile.evaluate(()=>document.documentElement.scrollWidth>window.innerWidth+1);
  if(overflow)throw Error('mobile UI overflow');
  report.mobile.overflow=overflow;
  await mobile.locator('#closeStory').click();
  await mobile.screenshot({path:'preview/v100/qa/mobile-world.png'});
+ await mobile.evaluate(()=>{window.__DAIRY_QA_TRAVEL('lactating');window.__DAIRY_QA_CAMERA(11,.55);});
+ await mobile.waitForTimeout(1200);
+ await mobile.screenshot({path:'preview/v100/qa/mobile-animated-Holstein-and-farmer.png'});
  await browser.close();
  fs.writeFileSync('preview/v100/qa/report.json',JSON.stringify(report,null,2));
  if(issues.length){

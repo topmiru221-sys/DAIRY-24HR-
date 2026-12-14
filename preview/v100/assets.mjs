@@ -66,7 +66,7 @@ export async function loadCast(THREE,GLTFLoader,cloneRig,scene,{mobile=false,onP
   const h={name,root,bones,base,player,walk:0,x,z,heading:0};
   farmers.push(h);return h;
  }
- const hero=human({name:'玩家',x:-30,z:28,player:true});
+ const hero=human({name:'玩家',x:-30,z:35,player:true});
  const npcSpecs=[
   ['陳場長',-8,14,'male'],
   ['美玲姐',-17,0,'female'],
